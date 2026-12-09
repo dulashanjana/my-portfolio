@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { motion, AnimatePresence } from "framer-motion";
 import { Alex_Brush, Anton } from "next/font/google";
-import AboutFaceModal from "@/components/ui/AboutFaceModal";
 import AboutAndSpecializations from "@/components/ui/AboutAndSpecializations";
 import CurvedProjectsShowcase from "@/components/ui/CurvedProjectsShowcase";
 
@@ -517,7 +516,7 @@ function ParticlePortrait({
     const scrollP = scrollProgressRef.current;
     const scatterAmount = Math.min(scrollP * 0.45, 0.45);
 
-const posY = PORTRAIT_POS_Y + scrollP * 3.2;
+    const posY = PORTRAIT_POS_Y + scrollP * 3.2;
     const cursorX = (mouseRef.current.x * viewport.width) / 2;
     const cursorY = (mouseRef.current.y * viewport.height) / 2 - posY;
 
@@ -538,7 +537,6 @@ const posY = PORTRAIT_POS_Y + scrollP * 3.2;
     const windSpeed = Math.hypot(windVx, windVy);
     const isMoving = mouseRef.current.active && windSpeed > 0.0003;
 
-    // Narrow arrow-width cursor influence + smooth directional scatter + bounce-free slow return
     const brushRadius = 0.24;
     const speedFactor = THREE.MathUtils.clamp(windSpeed * 14, 0, 2.5);
     const glideBackSpeed = 0.018;
@@ -1215,21 +1213,11 @@ function RollingTwistedBox({
   );
 }
 
-const CARDS = [
-  { id: 1, title: "Project 01", tag: "Web App", bg: "#0C0C0C", text: "#FFFFFF", rotate: -18, y: 45 },
-  { id: 2, title: "UI / UX", tag: "Design System", bg: "#FFFFFF", text: "#050505", rotate: -9, y: 15 },
-  { id: 3, title: "ABOUT ME", tag: "Full-Stack Dev", bg: "#171717", text: "#FFFFFF", rotate: 0, y: 0 },
-  { id: 4, title: "Project 02", tag: "3D Interactive", bg: "#E5E5E5", text: "#050505", rotate: 9, y: 15 },
-  { id: 5, title: "Project 03", tag: "Mobile App", bg: "#090909", text: "#FFFFFF", rotate: 18, y: 45 },
-];
-
 export default function PortfolioPage() {
   const [introDone, setIntroDone] = useState(false);
   const [revealPortfolio, setRevealPortfolio] = useState(false);
   const [readyToExplode, setReadyToExplode] = useState(false);
   const [forceExplode, setForceExplode] = useState(false);
-  const [selectedCard, setSelectedCard] = useState<(typeof CARDS)[0] | null>(null);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [portraitSampleData, setPortraitSampleData] = useState<{
     targets: Float32Array;
     colors: Float32Array;
@@ -1467,8 +1455,8 @@ export default function PortfolioPage() {
     aboutWrapperRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const scrollToCards = () => {
-    const el = document.getElementById("projects-section");
+  const scrollToProjects = () => {
+    const el = document.getElementById("projects-showcase");
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -1540,7 +1528,33 @@ export default function PortfolioPage() {
         }}
         className="relative w-full bg-black text-white select-none overflow-x-clip"
       >
-        <div  //edited color blend
+        {/* Fixed Top-Right Navigation Buttons */}
+        <nav
+          aria-label="Primary Navigation"
+          className="fixed top-5 right-5 sm:top-6 sm:right-6 z-40 flex items-center gap-2 sm:gap-3"
+        >
+          <button
+            onClick={scrollToAbout}
+            className="px-4 py-2 rounded-full border border-white/25 bg-black/50 backdrop-blur-md text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-white/90 hover:bg-white hover:text-black hover:border-white transition cursor-pointer"
+          >
+            About
+          </button>
+          <button
+            onClick={scrollToProjects}
+            className="px-4 py-2 rounded-full border border-white/25 bg-black/50 backdrop-blur-md text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-white/90 hover:bg-white hover:text-black hover:border-white transition cursor-pointer"
+          >
+            Projects
+          </button>
+
+          <a
+  href="#contact"
+  className="px-4 py-1.5 rounded-full bg-white text-black text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.22em] hover:bg-neutral-200 transition shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+>
+  LET&apos;S TALK
+</a>
+        </nav>
+
+        <div
           className="fixed inset-0 z-0 pointer-events-none"
           style={{
             WebkitMaskImage:
@@ -1573,18 +1587,11 @@ export default function PortfolioPage() {
             <span className="self-end">+</span><span className="self-end text-center">+</span><span className="self-end text-center">+</span><span className="self-end text-right">+</span>
           </div>
 
-          <header className="relative z-10 w-full max-w-[1680px] mx-auto flex items-start justify-between pt-1">
+          <header className="relative z-10 w-full max-w-[1680px] mx-auto flex items-start justify-between pt-1 min-h-[44px]">
             <div
               style={{ fontSize: "clamp(1rem, 1.45vw, 1.5rem)" }}
               className="font-black tracking-tight leading-none uppercase text-white"
             ></div>
-            <button
-              onClick={scrollToCards}
-              aria-label="Scroll to projects"
-              className="h-10 w-10 sm:h-11 sm:w-11 rounded-full border-2 border-white text-white flex items-center justify-center font-bold hover:bg-white hover:text-black transition cursor-pointer"
-            >
-              ◉
-            </button>
           </header>
 
           <div className="pointer-events-none relative z-10 w-full max-w-[1680px] mx-auto flex-1 flex flex-col md:flex-row md:items-start justify-between gap-6 pt-6 sm:pt-8 md:pt-10 px-1 sm:px-4 md:px-6 lg:px-10">
@@ -1651,138 +1658,9 @@ export default function PortfolioPage() {
           <AboutAndSpecializations />
         </div>
 
-        <section
-          id="projects-section"
-          className="relative z-10 w-full flex flex-col items-center justify-between pt-16 pb-10 px-4 md:px-12 border-t border-white/15 bg-black"
-        >
-          <div className="text-center mb-10">
-            <p className="text-xs font-mono uppercase tracking-[0.25em] text-neutral-400 mb-2">
-              Selected Works &amp; Profile
-            </p>
-            <h2 className="text-3xl md:text-5xl font-black tracking-tight uppercase text-white">
-              Explore My Cards
-            </h2>
-          </div>
-
-          <div className="relative z-20 flex flex-wrap md:flex-nowrap items-end justify-center gap-3 md:gap-0 md:-space-x-5 max-w-6xl mb-[-48px] md:mb-[-72px]">
-            {CARDS.map((card, index) => {
-              const isCenter = card.id === 3;
-              const offsetFromCenter = index - 2;
-              const radialAngle = offsetFromCenter * 12;
-              const arcY =
-                Math.abs(offsetFromCenter) * 16 + Math.pow(Math.abs(offsetFromCenter), 2) * 4;
-
-              return (
-                <div
-                  key={card.id}
-                  onClick={() => (isCenter ? setAboutOpen(true) : setSelectedCard(card))}
-                  style={{
-                    backgroundColor: card.bg,
-                    color: card.text,
-                    transform: `translateY(${arcY}px) rotate(${radialAngle}deg)`,
-                    transformOrigin: "50% 145%",
-                    zIndex: isCenter ? 30 : 20 - Math.abs(offsetFromCenter) * 3,
-                  }}
-                  className="w-40 h-56 sm:w-48 sm:h-68 md:w-56 md:h-80 rounded-2xl shadow-[0_22px_55px_rgba(0,0,0,0.9)] p-5 md:p-6 flex flex-col justify-between cursor-pointer border border-white/25 transition-transform duration-300 hover:-translate-y-4 hover:scale-105 hover:z-50"
-                >
-                  <span className="text-[11px] font-mono uppercase opacity-75">{card.tag}</span>
-                  <h3 className="text-xl md:text-2xl font-black tracking-tight">{card.title}</h3>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="relative z-10 w-full flex justify-center overflow-hidden pt-2 select-none">
-            <div className="relative w-[560px] h-[280px] sm:w-[700px] sm:h-[350px] md:w-[860px] md:h-[430px] flex items-start justify-center bg-transparent">
-              <svg
-                viewBox="0 0 1000 1000"
-                style={{ animation: "spin 38s linear infinite" }}
-                className="w-[560px] h-[560px] sm:w-[700px] sm:h-[700px] md:w-[860px] md:h-[860px] shrink-0 pointer-events-none"
-              >
-                <defs>
-                  <path
-                    id="fullPortfolioCircle"
-                    d="M 500, 500 m -402, 0 a 402,402 0 1,1 804,0 a 402,402 0 1,1 -804,0"
-                  />
-                </defs>
-
-                <circle
-                  cx="500"
-                  cy="500"
-                  r="462"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.22)"
-                  strokeWidth="1.8"
-                  strokeDasharray="9 9"
-                />
-
-                <text
-                  fill="#D4D4D4"
-                  fontSize="16"
-                  fontWeight="800"
-                  letterSpacing="6.5"
-                  className="uppercase"
-                >
-                  <textPath
-                    href="#fullPortfolioCircle"
-                    startOffset="0%"
-                    textLength="2520"
-                    lengthAdjust="spacing"
-                  >
-                    PORTFOLIO • PORTFOLIO • PORTFOLIO • PORTFOLIO • PORTFOLIO • PORTFOLIO • PORTFOLIO • PORTFOLIO •
-                  </textPath>
-                </text>
-              </svg>
-
-              <button
-                type="button"
-                onClick={() => setAboutOpen(true)}
-                aria-label="Open About Me"
-                className="absolute top-12 sm:top-14 md:top-18 z-30 flex flex-col items-center gap-1 text-white hover:scale-105 transition cursor-pointer"
-              >
-                <span className="text-xs leading-none">▲</span>
-                <span className="text-base sm:text-lg md:text-xl font-black tracking-[0.22em] uppercase">
-                  ME
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                aria-label="Back to top"
-                className="absolute bottom-5 z-30 h-9 w-9 rounded-full border border-white/25 bg-black/50 text-white flex items-center justify-center text-sm hover:bg-white hover:text-black transition cursor-pointer"
-              >
-                ↑
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <AboutFaceModal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} />
-
-        {selectedCard && (
-          <div
-            onClick={() => setSelectedCard(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="bg-[#0D0D0D] text-white border border-white/25 rounded-3xl max-w-md w-full p-8 shadow-2xl"
-            >
-              <p className="text-xs font-mono uppercase text-neutral-400 mb-1">{selectedCard.tag}</p>
-              <h2 className="text-3xl font-black mb-4">{selectedCard.title}</h2>
-              <p className="text-sm text-neutral-300 mb-6">
-                Add your project description, tech stack, GitHub link, and live demo link here.
-              </p>
-              <button
-                onClick={() => setSelectedCard(null)}
-                className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="relative z-10">
+          <CurvedProjectsShowcase />
+        </div>
       </motion.main>
     </div>
   );

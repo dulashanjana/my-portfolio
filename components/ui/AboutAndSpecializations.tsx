@@ -2,7 +2,6 @@
 
 import React, { useRef, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import CurvedProjectsShowcase from "@/components/ui/CurvedProjectsShowcase";
 
 // Edit this hex code in VS Code (using the color swatch next to it) to change the background scrolling text color
 const GHOST_TEXT_COLOR = "#575757";
@@ -729,11 +728,10 @@ export default function AboutAndSpecializations() {
               </span>
               <span className="px-2.5 py-1 rounded border border-white/15">PORTFOLIO 2026</span>
             </div>
-            <span>KEEP SCROLLING TO CARDS ↓</span>
+            <span>KEEP SCROLLING TO PROJECTS ↓</span>
           </div>
         </div>
       </section>
-      <CurvedProjectsShowcase />
     </div>
   );
 }
