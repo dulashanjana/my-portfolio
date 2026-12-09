@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 useGLTF.preload("/models/face.glb");
 
-function createSharpProtonTexture() {
+function createSharpMonoTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 64;
@@ -17,8 +17,8 @@ function createSharpProtonTexture() {
 
   const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
-  gradient.addColorStop(0.35, "rgba(255, 255, 255, 0.85)");
-  gradient.addColorStop(0.65, "rgba(124, 255, 77, 0.25)");
+  gradient.addColorStop(0.35, "rgba(240, 240, 240, 0.85)");
+  gradient.addColorStop(0.65, "rgba(180, 180, 180, 0.25)");
   gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
 
   ctx.fillStyle = gradient;
@@ -35,7 +35,7 @@ interface TextElementSnapshot {
   lineHeight: number;
   paddingLeft: number;
   paddingTop: number;
-  isGreen: boolean;
+  isAccent: boolean;
   letterSpacing: number;
 }
 
@@ -61,7 +61,7 @@ function sampleExactDomTextParticles(
 
   snapshots.forEach((item) => {
     ctx.font = item.font;
-    ctx.fillStyle = item.isGreen ? "#7CFF4D" : "#FFFFFF";
+    ctx.fillStyle = item.isAccent ? "#C8C8C8" : "#FFFFFF";
     if ("letterSpacing" in ctx) {
       (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = item.letterSpacing
         ? `${item.letterSpacing}px`
@@ -97,7 +97,7 @@ function sampleExactDomTextParticles(
   });
 
   const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-  const sampled: { nx: number; ny: number; isGreen: boolean }[] = [];
+  const sampled: { nx: number; ny: number; isAccent: boolean }[] = [];
 
   const step = Math.max(2, Math.floor(2 * dpr));
   for (let py = 0; py < canvas.height; py += step) {
@@ -106,12 +106,14 @@ function sampleExactDomTextParticles(
       const r = imgData[idx];
       const g = imgData[idx + 1];
       const b = imgData[idx + 2];
-      if (g > 85) {
-        const isGreen = r < 180 && b < 150;
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+      if (lum > 85) {
+        const isAccent = lum < 225;
         sampled.push({
           nx: px / canvas.width - 0.5,
           ny: 0.5 - py / canvas.height,
-          isGreen,
+          isAccent,
         });
       }
     }
@@ -126,16 +128,16 @@ function sampleExactDomTextParticles(
   const colors = new Float32Array(textCount * 3);
 
   const whiteCol = new THREE.Color("#FFFFFF");
-  const greenCol = new THREE.Color("#7CFF4D");
+  const silverCol = new THREE.Color("#BDBDBD");
 
   for (let i = 0; i < textCount; i++) {
-    const p = sampled[i % Math.max(sampled.length, 1)] || { nx: 0.2, ny: 0, isGreen: false };
+    const p = sampled[i % Math.max(sampled.length, 1)] || { nx: 0.2, ny: 0, isAccent: false };
 
     targets[i * 3] = p.nx * viewportWidth + (Math.random() - 0.5) * 0.003;
     targets[i * 3 + 1] = p.ny * viewportHeight + (Math.random() - 0.5) * 0.003;
     targets[i * 3 + 2] = (Math.random() - 0.5) * 0.01;
 
-    const c = p.isGreen ? greenCol : whiteCol;
+    const c = p.isAccent ? silverCol : whiteCol;
     colors[i * 3] = c.r;
     colors[i * 3 + 1] = c.g;
     colors[i * 3 + 2] = c.b;
@@ -170,7 +172,13 @@ function FullScreenParticleScene({
 
   const faceCount = 175000;
   const textCount = 34000;
-  const glowTexture = useMemo(() => createSharpProtonTexture(), []);
+  const glowTexture = useMemo(() => createSharpMonoTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      glowTexture.dispose();
+    };
+  }, [glowTexture]);
 
   const isMobile = viewport.width < 5.2;
   const faceCenterX = isMobile ? 0 : -viewport.width * 0.24;
@@ -182,10 +190,10 @@ function FullScreenParticleScene({
     const seeds = new Float32Array(faceCount * 3);
     const cols = new Float32Array(faceCount * 3);
 
-    const colorShadow = new THREE.Color("#063D1B");
-    const colorMid = new THREE.Color("#1ED760");
-    const colorHighlight = new THREE.Color("#9EFF7A");
-    const colorSpecular = new THREE.Color("#F4FFED");
+    const colorShadow = new THREE.Color("#525252");
+    const colorMid = new THREE.Color("#A3A3A3");
+    const colorHighlight = new THREE.Color("#E5E5E5");
+    const colorSpecular = new THREE.Color("#FFFFFF");
 
     const keyLightDir = new THREE.Vector3(0.45, 0.55, 0.85).normalize();
     const rimLightDir = new THREE.Vector3(-0.7, 0.3, -0.5).normalize();
@@ -268,7 +276,6 @@ function FullScreenParticleScene({
         target[i * 3 + 1] = ny;
         target[i * 3 + 2] = nz;
 
-        // Smooth radial + surface normal dispersion vector
         const radialLen = Math.hypot(nx, ny, nz) || 1;
         const blastSpeed = 2.4 + Math.random() * 4.2;
         explodeDir[i * 3] =
@@ -358,6 +365,13 @@ function FullScreenParticleScene({
     return geo;
   }, [textData]);
 
+  useEffect(() => {
+    return () => {
+      faceGeometry.dispose();
+      textGeometry.dispose();
+    };
+  }, [faceGeometry, textGeometry]);
+
   useFrame(({ clock }) => {
     const now = clock.getElapsedTime();
     if (startTimeRef.current === null) {
@@ -377,13 +391,11 @@ function FullScreenParticleScene({
       onTextBuilt();
     }
 
-    // Detect new click explosion trigger
     if (explodeTriggerRef.current !== lastHandledTriggerRef.current && morph > 0.75) {
       lastHandledTriggerRef.current = explodeTriggerRef.current;
       explosionStartTimeRef.current = now;
     }
 
-    // Smooth slow-motion expansion (0.0s - 1.2s) -> Graceful vortex re-assembly (1.2s - 3.6s)
     let blastEnvelope = 0;
     let vortexSpin = 0;
     if (explosionStartTimeRef.current !== null) {
@@ -391,7 +403,6 @@ function FullScreenParticleScene({
       const totalDuration = 3.6;
       if (eTime < totalDuration) {
         const t = eTime / totalDuration;
-        // Smooth sine-bell ease so particles gradually expand outward without disappearing instantly
         const smoothWave = Math.sin(Math.pow(t, 0.72) * Math.PI);
         blastEnvelope = Math.max(0, smoothWave * 0.42);
         vortexSpin = blastEnvelope * 1.1;
@@ -436,7 +447,6 @@ function FullScreenParticleScene({
         let y = sy + (faceData.targetPos[iy] - sy) * morph + microPulse;
         let z = sz + (faceData.targetPos[iz] - sz) * morph;
 
-        // Apply graceful slow-motion dispersion + vortex swirl on click
         if (blastEnvelope > 0.0005) {
           const bx = faceData.explodeDir[ix] * blastEnvelope;
           const by = faceData.explodeDir[iy] * blastEnvelope;
@@ -577,16 +587,16 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
     if (!isOpen) return;
 
     const measureDom = () => {
-      const elements: { el: HTMLElement | null; isGreen: boolean }[] = [
-        { el: tagRef.current, isGreen: true },
-        { el: titleRef.current, isGreen: false },
-        { el: subtitleRef.current, isGreen: true },
-        { el: bioRef.current, isGreen: false },
-        ...skillRefs.current.map((el, idx) => ({ el, isGreen: idx % 2 === 0 })),
+      const elements: { el: HTMLElement | null; isAccent: boolean }[] = [
+        { el: tagRef.current, isAccent: true },
+        { el: titleRef.current, isAccent: false },
+        { el: subtitleRef.current, isAccent: true },
+        { el: bioRef.current, isAccent: false },
+        ...skillRefs.current.map((el, idx) => ({ el, isAccent: idx % 2 === 0 })),
       ];
 
       const snaps: TextElementSnapshot[] = [];
-      elements.forEach(({ el, isGreen }) => {
+      elements.forEach(({ el, isAccent }) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
         const style = window.getComputedStyle(el);
@@ -607,7 +617,7 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
           lineHeight,
           paddingLeft,
           paddingTop,
-          isGreen,
+          isAccent,
           letterSpacing,
         });
       });
@@ -623,7 +633,6 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
     };
   }, [isOpen]);
 
-  // Drag-to-Rotate + Click-to-Explode handlers
   useEffect(() => {
     if (!isOpen) return;
 
@@ -702,13 +711,13 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45 }}
           style={{
-            background: "radial-gradient(circle at 35% 50%, #092615 0%, #020A05 100%)",
+            background: "radial-gradient(circle at 35% 50%, #141414 0%, #000000 100%)",
           }}
           className="fixed inset-0 z-50 flex flex-col md:flex-row items-center justify-between overflow-y-auto md:overflow-hidden select-none"
         >
           <button
             onClick={onClose}
-            className="fixed top-6 right-6 z-50 px-5 py-2.5 rounded-full border border-[#7CFF4D]/50 bg-[#041009]/80 backdrop-blur-md text-[#7CFF4D] text-xs font-mono uppercase tracking-widest hover:bg-[#7CFF4D] hover:text-[#030D07] transition cursor-pointer"
+            className="fixed top-6 right-6 z-50 px-5 py-2.5 rounded-full border border-white/40 bg-black/80 backdrop-blur-md text-white text-xs font-mono uppercase tracking-widest hover:bg-white hover:text-black transition cursor-pointer"
           >
             Close ✕
           </button>
@@ -730,9 +739,7 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
           </div>
 
           <div className="w-full md:w-1/2 h-[50vh] md:h-full relative flex items-end justify-center pb-5 pointer-events-none">
-            <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#7CFF4D]/65">
-              Click Face to Explode • Drag to Rotate 360°
-            </p>
+            <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-white/60" />
           </div>
 
           <motion.div
@@ -744,29 +751,27 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
             <div>
               <p
                 ref={tagRef}
-                className="text-xs font-mono uppercase tracking-[0.3em] text-[#7CFF4D] mb-2"
+                className="text-xs font-mono uppercase tracking-[0.3em] text-neutral-400 mb-2"
               >
                 Identity // 03
               </p>
               <h2
                 ref={titleRef}
-                className="text-4xl md:text-5xl font-black tracking-tight uppercase text-[#F0FFE5]"
+                className="text-4xl md:text-5xl font-black tracking-tight uppercase text-white"
               >
                 DULASH ANJANA
               </h2>
-              <p ref={subtitleRef} className="text-sm font-mono text-[#7CFF4D]/90 mt-1">
+              <p ref={subtitleRef} className="text-sm font-mono text-neutral-300 mt-1">
                 Full-Stack Web & Mobile Developer
               </p>
             </div>
 
             <p
               ref={bioRef}
-              className="text-sm md:text-base text-[#F0FFE5]/80 leading-relaxed max-w-lg"
+              className="text-sm md:text-base text-neutral-200/85 leading-relaxed max-w-lg"
             >
-              BSc (Hons) in Information Technology undergraduate specializing in Software
-              Engineering & Management Information Systems at SLIIT. Focused on crafting
-              high-performance full-stack applications, interactive 3D web experiences, and
-              scalable mobile solutions.
+              Passionate BSc (Hons) in Information Technology undergraduate at SLIIT with hands-on experience in full-stack web and mobile application development. Proficient in building scalable web applications using React.js, Next.js, and Spring Boot, alongside native and cross-platform mobile apps using Kotlin, Flutter, and React Native. Skilled in database modeling (MongoDB, MySQL) and RESTful API development. Focused on delivering efficient, user-centric software solutions while leveraging AI-assisted workflows for rapid development.
+
             </p>
 
             <div className="flex flex-wrap gap-2 max-w-lg">
@@ -785,7 +790,7 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
                   ref={(el) => {
                     skillRefs.current[idx] = el;
                   }}
-                  className="px-3 py-1 rounded-full text-xs font-mono border border-[#7CFF4D]/35 bg-[#0A2616] text-[#F0FFE5]"
+                  className="px-3 py-1 rounded-full text-xs font-mono border border-white/25 bg-neutral-900 text-white"
                 >
                   {skill}
                 </span>
@@ -795,7 +800,7 @@ export default function AboutFaceModal({ isOpen, onClose }: AboutFaceModalProps)
             <div className="pt-2 flex flex-wrap gap-4">
               <button
                 onClick={onClose}
-                className="px-6 py-3 rounded-full bg-[#7CFF4D] text-[#030D07] text-xs font-black uppercase tracking-wider hover:opacity-90 transition cursor-pointer"
+                className="px-6 py-3 rounded-full bg-white text-black text-xs font-black uppercase tracking-wider hover:bg-neutral-200 transition cursor-pointer"
               >
                 Back to Portfolio
               </button>
