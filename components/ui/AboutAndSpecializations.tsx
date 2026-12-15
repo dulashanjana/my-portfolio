@@ -4,7 +4,7 @@ import React, { useRef, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 // Edit this hex code in VS Code (using the color swatch next to it) to change the background scrolling text color
-const GHOST_TEXT_COLOR = "#575757";
+const GHOST_TEXT_COLOR = "#760000";
 
 function ParticleSwirlAndSpotlightCanvas({
   scrollProgress,

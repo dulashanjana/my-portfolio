@@ -131,59 +131,59 @@ const PROJECTS_DATA: ProjectShowcaseItem[] = [
     id: "the-floral",
     num: "04",
     // --- TITLE & COLOR CUSTOMIZATION ---
-    title: "THE FLORAL",
-    titleColor: "#FFFFFF",       // Change hex code to customize 1st part color
-    // titleAccent: "STUDIO",    // Uncomment to add a 2nd colored word
-    // titleAccentColor: "#F472B6", // Uncomment to set 2nd word color
-    // noSpaceBetweenTitle: false,  // Set true to join words without space
+    title: "THE",
+    titleColor: "#FFFFFF",       // "THE" in White
+    titleAccent: "FLORAL",
+    titleAccentColor: "#F43F5E", // "FLORAL" in Rose
+    noSpaceBetweenTitle: false,  // Renders as "THE FLORAL"
     // -----------------------------------
-    category: "FULL-STACK WEB • FLORAL E-COMMERCE",
-    tagline: "Floral storefront and ordering experience powered by Node, Express & MongoDB.",
+    category: "FRONTEND WEB • FLORAL E-COMMERCE UI",
+    tagline: "Interactive floral storefront and custom bouquet builder built with HTML, CSS & JS.",
     overview:
-      "The Floral is a floral e-commerce web application built with a Node.js, Express, and MongoDB backend and a custom frontend, delivering smooth browsing and item selection workflows.",
+      "The Floral is a responsive frontend e-commerce web application built with HTML, CSS, and vanilla JavaScript, featuring curated floral collections and a multi-step custom bouquet builder with real-time bundle pricing.",
     highlights: [
-      "Custom storefront UI and item selection flow",
-      "Node.js & Express backend with MongoDB data persistence",
-      "Deployed on Netlify with fast asset delivery",
+      "Step-by-step 'Build Your Own Bunch' bouquet customization flow",
+      "Dynamic bundle builder with live item selection and total price calculation",
+      "Responsive storefront UI deployed on Netlify for fast browser access",
     ],
-    stack: ["Node.js", "Express", "MongoDB", "HTML", "CSS", "JavaScript"],
+    stack: ["HTML", "CSS", "JavaScript", "Netlify"],
     liveUrl: "https://the-floral.netlify.app",
-    githubUrl: "https://github.com/your-username/your-repo",
+    // githubUrl omitted so the GitHub button is hidden
     coverImage: "/images/projects/floral-cover.png",
     bgColor: "#111111",
     borderColor: "rgba(255,255,255,0.22)",
     screenshots: [
       { label: "Storefront Hero & Catalog", src: "/images/projects/floral-1.png" },
-      { label: "Item Flow & Order View", src: "/images/projects/floral-2.png" },
+      { label: "Custom Bouquet Builder & Bundle View", src: "/images/projects/floral-2.png" },
     ],
   },
-  {
-    id: "garage-ops",
+ {
+    id: "theekshana-motors-billing",
     num: "05",
     // --- TITLE & COLOR CUSTOMIZATION ---
-    title: "GARAGE & SERVICE OPS",
-    titleColor: "#FFFFFF",       // Change hex code to customize 1st part color
-    // titleAccent: "PRO",       // Uncomment to add a 2nd colored word
-    // titleAccentColor: "#FACC15", // Uncomment to set 2nd word color
-    // noSpaceBetweenTitle: false,  // Set true to join words without space
+    title: "THEEKSHANA MOTORS",
+    titleColor: "#FFFFFF",
+    titleAccent: "BILLING",
+    titleAccentColor: "#2563EB",
+    noSpaceBetweenTitle: false,
     // -----------------------------------
-    category: "WORKFLOW & INVENTORY • DIGITAL OPERATIONS",
-    tagline: "Service workflows, spare parts inventory & digital billing system.",
+    category: "MOBILE POS & WORKSHOP OPS • ANDROID APP",
+    tagline: "Offline-first motorbike workshop billing, job cards, thermal receipts & A4 PDF quotations.",
     overview:
-      "A practical garage management and vehicle service tracking system built for workshop workflows — covering service stages, spare parts inventory control, and digital billing.",
+      "A production-ready native Android POS and workshop management app built for Theekshana Motors — streamlining bike job cards, over-the-counter spare parts sales, 80mm Bluetooth thermal receipt printing, A4 WhatsApp PDF quotations, and real-time multi-device cloud sync.",
     highlights: [
-      "End-to-end service job tracking and billing workflow",
-      "Spare parts stock visibility and structured records",
-      "Built around real workshop operational needs",
+      "Job cards, counter sales, credit tracking & smart bike-model parts catalog",
+      "80mm ESC/POS Bluetooth thermal printer integration & A4 PDF WhatsApp sharing",
+      "Offline-first Firebase Firestore real-time sync with financial report exports",
     ],
-    stack: ["React.js", "Java Spring Boot", "MySQL", "Digital Billing"],
-    githubUrl: "https://github.com/your-username/your-repo",
+    stack: ["Kotlin", "Jetpack Compose", "Firebase Firestore", "Thermal ESC/POS", "Android PDF"],
+    githubUrl: "https://github.com/dulashanjana/TheekshanaMotorsBilling",
     coverImage: "/images/projects/garage-cover.png",
     bgColor: "#161616",
     borderColor: "rgba(255,255,255,0.22)",
     screenshots: [
-      { label: "Service & Job Workflow", src: "/images/projects/garage-1.png" },
-      { label: "Inventory & Billing View", src: "/images/projects/garage-2.png" },
+      { label: "App UI & Billing Workflow", src: "/images/projects/garage-1.png" },
+      { label: "GitHub Repository", src: "/images/projects/garage-2.png" },
     ],
   },
 
@@ -872,7 +872,7 @@ export default function CurvedProjectsShowcase() {
 
         {/* Top Micro-Metadata Row */}
         <div className="relative z-10 w-full max-w-[1680px] mx-auto flex items-center justify-between text-[10px] sm:text-xs font-mono uppercase tracking-[0.26em] text-neutral-400">
-          <span>● AVAILABLE FOR INTERNSHIPS &amp; COLLABORATIONS</span>
+          <span>● LET'S BUILD SOMETHING GREAT </span>
           <span className="hidden sm:inline">COLOMBO, SRI LANKA</span>
         </div>
 
